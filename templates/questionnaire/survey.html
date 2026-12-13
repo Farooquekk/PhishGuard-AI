@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Short survey | PhishGuard AI{% endblock %}
+{% block page_class %} page-narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Short survey</h1><p>Two minutes. Your answers are anonymised in the study.</p></div></div>
+{% if errors %}<div class="notice notice-error"><svg class="i"><use href="#i-alert"/></svg><div>Please answer every question with a value from 1 to 5 and choose from the lists.</div></div>{% endif %}
+<form method="post" data-once>
+  {% csrf_token %}
+  {% for name, text in likert_fields %}
+  <fieldset class="panel" style="border:1px solid var(--line);margin:0 0 12px;min-width:0">
+    <legend class="sr-only">{{ text }}</legend>
+    <p style="font-weight:600;margin-bottom:10px">{{ text }}</p>
+    <div class="conf" role="radiogroup">{% for n in "12345" %}<label><input type="radio" name="{{ name }}" value="{{ n }}" required><span>{{ n }}</span></label>{% endfor %}</div>
+    <div class="row row-between small faint" style="margin-top:6px"><span>Not at all</span><span>Very much</span></div>
+  </fieldset>
+  {% endfor %}
+  <div class="panel">
+    <div class="field"><label for="hardest_type">Which attack type felt hardest?</label><select name="hardest_type" id="hardest_type" required><option value="">Choose</option>{% for v, l in type_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="easiest_type">Which felt easiest?</label><select name="easiest_type" id="easiest_type" required><option value="">Choose</option>{% for v, l in type_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="prev">Have you ever fallen for a phishing attempt before?</label><select name="previously_fell_for_phishing" id="prev" required><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+    <div class="field"><label for="additional_comments">Anything else? (optional)</label><textarea name="additional_comments" id="additional_comments" maxlength="2000"></textarea></div>
+  </div>
+  <button class="btn btn-lg" type="submit">Send survey</button>
+</form>
+{% endblock %}

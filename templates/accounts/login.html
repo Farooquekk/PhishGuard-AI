@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Log in | PhishGuard AI{% endblock %}
+{% block anon_main_class %}auth{% endblock %}
+{% block flash %}{% endblock %}
+{% block content %}
+  <section class="auth-stage" aria-label="What PhishGuard teaches">
+    <a class="brand" href="/"><span class="brand-mark"><svg class="i"><use href="#i-shield"/></svg></span> PhishGuard AI</a>
+    <div>
+      <h1 class="stage-title">Learn to see what scammers hope you will miss.</h1>
+      <p>This is the kind of message you will practise on.</p>
+    </div>
+    <div class="boot" id="boot" aria-hidden="true"></div>
+    {% include "_demo_mail.html" %}
+  </section>
+  <section class="auth-form">
+    {% include "_messages.html" %}
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to continue your training.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="notice notice-error"><svg class="i"><use href="#i-alert"/></svg><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+      <div class="field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+      <div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{{ form.password.errors }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-lg btn-block" type="submit">Log in</button>
+    </form>
+    <p class="muted small" style="margin-top:18px">New here? <a href="{% url 'accounts:signup' %}">Create an account</a> or <a href="{% url 'scenarios:try' %}">try one incident first</a>.</p>
+  </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/landing.js' %}"></script>{% endblock %}

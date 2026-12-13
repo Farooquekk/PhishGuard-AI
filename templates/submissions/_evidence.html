@@ -1,0 +1,34 @@
+{% if review.truth_verdict == "legitimate" %}
+<div class="panel">
+  <div class="panel-head"><h2>Why this one was genuine</h2></div>
+  <p>{{ review.legit_explanation }}</p>
+  {% if review.trust_signals %}<ul class="evidence" style="list-style:none;padding:0;margin:0">{% for s in review.trust_signals %}
+    <li class="evi caught"><span class="mark"><svg class="i i-sm"><use href="#i-check"/></svg></span><div><p style="margin:0;color:var(--text)">{{ s }}</p></div></li>{% endfor %}</ul>{% endif %}
+</div>
+{% else %}
+<div class="panel">
+  <div class="panel-head"><h2>Where it was</h2><span class="small muted">the exact detail behind each red flag</span></div>
+  <div class="evidence">
+    {% for r in review.rows %}
+    <div class="evi {{ r.status }}">
+      <span class="mark"><svg class="i i-sm"><use href="#i-{% if r.status == 'caught' %}check{% elif r.status == 'missed' %}x{% else %}alert{% endif %}"/></svg></span>
+      <div>
+        <h3>{{ r.label }} <span class="chip {% if r.status == 'caught' %}chip-good{% elif r.status == 'missed' %}chip-bad{% else %}chip-warn{% endif %}">{{ r.tag }}</span></h3>
+        <p>{{ r.explanation }}</p>
+        {% if r.evidence %}<span class="where">Look for</span><code>{{ r.evidence }}</code>{% endif %}
+      </div>
+    </div>
+    {% empty %}<div class="empty">No red flags to review.</div>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% if review.cards %}
+<div class="panel">
+  <div class="panel-head"><h2>Learn more</h2><span class="small muted">training cards behind this incident</span></div>
+  <div class="card-list">
+    {% for c in review.cards %}
+    <div class="kcard"><h3>{{ c.title }}</h3><p>{{ c.text }}</p>{% if c.source_url %}<a class="src" href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">{{ c.source_label }}</a>{% endif %}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account | PhishGuard AI{% endblock %}
+{% block anon_main_class %}auth{% endblock %}
+{% block flash %}{% endblock %}
+{% block content %}
+  <section class="auth-stage" aria-label="What PhishGuard teaches">
+    <a class="brand" href="/"><span class="brand-mark"><svg class="i"><use href="#i-shield"/></svg></span> PhishGuard AI</a>
+    <div>
+      <h1 class="stage-title">Five attack types. One habit: stop, check, verify.</h1>
+      <p>Free, takes about 25 minutes to finish every module, and you earn a certificate you can verify online.</p>
+    </div>
+    <div class="boot" id="boot" aria-hidden="true"></div>
+    {% include "_demo_mail.html" %}
+  </section>
+  <section class="auth-form">
+    {% include "_messages.html" %}
+    <h1>Create your account</h1>
+    <p class="muted">No email needed. Pick a username and a password.</p>
+    <form method="post" novalidate data-once>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="notice notice-error"><svg class="i"><use href="#i-alert"/></svg><div>{{ form.non_field_errors }}</div></div>{% endif %}
+      <div class="field"><label for="id_certificate_name">Full name</label>{{ form.certificate_name }}<div class="help">{{ form.certificate_name.help_text }}</div>{{ form.certificate_name.errors }}</div>
+      <div class="field"><label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" maxlength="30" value="{{ form.username.value|default:'' }}" data-check-url="{% url 'accounts:check_username' %}" autocomplete="username" required>
+        <div id="username-status" aria-live="polite"></div><div class="help">{{ form.username.help_text }}</div>{{ form.username.errors }}</div>
+      <div class="grid grid-2">
+        <div class="field"><label for="id_password1">Password</label>{{ form.password1 }}{{ form.password1.errors }}</div>
+        <div class="field"><label for="id_password2">Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}</div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label for="id_persona">Your role</label>{{ form.persona }}</div>
+        <div class="field"><label for="id_industry">Industry (optional)</label>{{ form.industry }}</div>
+      </div>
+      <div class="field"><label for="id_cohort_code">Class or team code (optional)</label>{{ form.cohort_code }}{{ form.cohort_code.errors }}</div>
+      <div class="field">
+        <label class="check"><input type="checkbox" name="agree_terms" {% if form.agree_terms.value %}checked{% endif %} required> <span>I have read the <a href="{% url 'accounts:privacy' %}" target="_blank" rel="noopener">privacy notice</a></span></label>{{ form.agree_terms.errors }}
+        <label class="check" style="margin-top:10px"><input type="checkbox" name="research_opt_in" {% if form.research_opt_in.value %}checked{% endif %}> <span>Include my anonymised results in the research study <span class="muted">(optional; adds a short pre and post assessment)</span></span></label>
+      </div>
+      <button class="btn btn-lg btn-block" type="submit">Create account</button>
+    </form>
+    <p class="muted small" style="margin-top:18px">Already registered? <a href="{% url 'accounts:login' %}">Log in</a>.</p>
+  </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/landing.js' %}"></script>
+<script src="{% static 'js/signup.js' %}"></script>{% endblock %}

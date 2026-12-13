@@ -1,0 +1,106 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PhishGuard AI{% endblock %}</title>
+  <meta name="description" content="Practise spotting phishing, vishing, deepfake, QR and social-media scams in realistic simulated incidents.">
+  <meta name="theme-color" content="#141518">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f26a21'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V9l8-3z' fill='none' stroke='%231a0e07' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gameplay.css' %}">
+  <script>
+    try { var t = localStorage.getItem('pg-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body data-audio-base="{% static 'audio/' %}" class="{% block body_class %}{% endblock %}">
+{% include "_icons.html" %}
+<a class="sr-only" href="#main">Skip to content</a>
+
+{% if user.is_authenticated %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main">
+    <a class="brand" href="{% url 'scenarios:dashboard' %}">
+      <span class="brand-mark"><svg class="i"><use href="#i-shield"/></svg></span> PhishGuard AI
+    </a>
+
+    {% if hud_next_type %}
+    <form class="start-form" method="post" action="{% url 'scenarios:start' hud_next_type.key %}" data-start-form>
+      {% csrf_token %}
+      <button class="btn btn-lg btn-block" type="submit"><svg class="i"><use href="#i-play"/></svg> Start incident</button>
+      <p class="small faint" style="margin:6px 4px 0">Next up: {{ hud_next_type.label }}</p>
+    </form>
+    {% endif %}
+
+    <nav class="nav" aria-label="Sections">
+      {% url 'scenarios:dashboard' as u_dash %}{% url 'knowledge:library' as u_lib %}{% url 'leaderboard:leaderboard' as u_lb %}
+      {% url 'accounts:guide' as u_guide %}{% url 'certificates:status' as u_cert %}{% url 'accounts:settings' as u_set %}{% url 'analytics:home' as u_ins %}
+      <a href="{{ u_dash }}" {% if request.path == u_dash %}aria-current="page"{% endif %}><svg class="i"><use href="#i-home"/></svg> Incidents</a>
+      <a href="{{ u_lib }}" {% if request.path == u_lib %}aria-current="page"{% endif %}><svg class="i"><use href="#i-book"/></svg> Training library</a>
+      <a href="{{ u_lb }}" {% if request.path == u_lb %}aria-current="page"{% endif %}><svg class="i"><use href="#i-trophy"/></svg> Leaderboard</a>
+      <a href="{{ u_guide }}" {% if request.path == u_guide %}aria-current="page"{% endif %}><svg class="i"><use href="#i-info"/></svg> Scoring guide</a>
+      <a href="{{ u_cert }}" {% if request.path == u_cert %}aria-current="page"{% endif %}><svg class="i"><use href="#i-award"/></svg> Certificate</a>
+      {% if hud_is_instructor %}<a href="{{ u_ins }}" {% if '/instructor/' in request.path %}aria-current="page"{% endif %}><svg class="i"><use href="#i-users"/></svg> Instructor</a>{% endif %}
+      <a href="{{ u_set }}" {% if request.path == u_set %}aria-current="page"{% endif %}><svg class="i"><use href="#i-settings"/></svg> Settings</a>
+    </nav>
+
+    <div class="nav-gap"></div>
+
+    {% if hud_rank %}
+    <div class="rank-card">
+      <div class="name"><span>{{ hud_rank.name }}</span><span class="xp">{{ hud_rank.xp }} XP</span></div>
+      <div class="bar" role="progressbar" aria-label="Progress to next rank" aria-valuenow="{{ hud_rank.pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ hud_rank.pct }}%"></span></div>
+      <div class="small faint" style="margin-top:6px">{% if hud_rank.next_name %}{{ hud_rank.to_next }} XP to {{ hud_rank.next_name }}{% else %}Top rank reached{% endif %}</div>
+      <div class="streak"><svg class="i"><use href="#i-flame"/></svg> {{ hud_streak }} in a row</div>
+    </div>
+    {% endif %}
+
+    <div class="side-tools">
+      <button class="icon-btn" type="button" id="btn-sound" aria-pressed="true" title="Sound effects" aria-label="Sound effects"><svg class="i"><use href="#i-volume"/></svg></button>
+      <button class="icon-btn" type="button" id="btn-music" aria-pressed="false" title="Background music" aria-label="Background music"><svg class="i"><use href="#i-music"/></svg></button>
+      <button class="icon-btn" type="button" id="btn-theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"><svg class="i"><use href="#i-sun"/></svg></button>
+    </div>
+
+    <div class="user-row">
+      <span class="avatar">{% if hud_avatar %}<img src="{{ hud_avatar }}" alt="">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}</span>
+      <span class="who"><b>{{ user.username }}</b><span class="faint">Signed in</span></span>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="icon-btn" type="submit" title="Log out" aria-label="Log out"><svg class="i"><use href="#i-logout"/></svg></button>
+      </form>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <a class="brand" href="{% url 'scenarios:dashboard' %}"><span class="brand-mark"><svg class="i"><use href="#i-shield"/></svg></span> PhishGuard AI</a>
+      <button class="icon-btn" type="button" id="btn-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+    </div>
+    <main class="main" id="main">
+      <div class="page{% block page_class %}{% endblock %}">
+{% else %}
+<main id="main" class="{% block anon_main_class %}landing{% endblock %}">
+{% endif %}
+        {% block flash %}{% include "_messages.html" %}{% endblock %}
+        {% block content %}{% endblock %}
+{% if user.is_authenticated %}
+      </div>
+    </main>
+  </div>
+</div>
+{% else %}
+</main>
+{% endif %}
+
+<div class="overlay" id="overlay" role="alertdialog" aria-live="polite" aria-label="Preparing your incident">
+  <div class="box"><div class="spinner"></div><b>Preparing your incident</b><p class="muted small" style="margin:6px 0 0">Writing a fresh scenario. This can take up to half a minute.</p></div>
+</div>
+
+<script src="{% static 'js/audio-core.js' %}"></script>
+<script src="{% static 'js/sound.js' %}"></script>
+<script src="{% static 'js/music.js' %}"></script>
+<script src="{% static 'js/confetti.js' %}"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,5 @@
+<div class="parts">
+  {% for p in parts %}
+  <div class="part"><span>{{ p.label }}</span><div class="bar {% if p.pct >= 70 %}good{% endif %}"><span style="width:{{ p.pct }}%"></span></div><span class="num">{{ p.points }}/{{ p.max }}</span></div>
+  {% endfor %}
+</div>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Certificate | PhishGuard AI{% endblock %}
+{% block page_class %} page-narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Certificate</h1><p>Earned by finishing all five attack types with a strong average.</p></div></div>
+{% if certificate %}
+<div class="panel" data-celebrate="true">
+  <div class="row"><svg class="i i-lg" style="color:var(--ember)"><use href="#i-award"/></svg><div><h2 style="margin:0">You earned your certificate</h2><div class="muted small">Number {{ certificate.certificate_number }} &middot; overall {{ certificate.overall_percent|floatformat:1 }}%</div></div></div>
+  <div class="row" style="margin-top:16px"><a class="btn" href="{% url 'certificates:download' %}"><svg class="i"><use href="#i-download"/></svg> Download PDF</a>
+  <a class="btn btn-ghost" href="{{ verify_url }}" target="_blank" rel="noopener">Open verification page</a></div>
+  <p class="small muted" style="margin:14px 0 0">The PDF has a QR code. Anyone who scans it can confirm the certificate is genuine.</p>
+</div>
+{% if info.research and not survey_done %}<div class="notice notice-info" style="margin-top:14px"><svg class="i"><use href="#i-info"/></svg><div>The short survey helps the study. <a href="{% url 'questionnaire:survey' %}">Take it now</a></div></div>{% endif %}
+{% else %}
+<div class="panel">
+  <div class="panel-head"><h2>Requirements</h2></div>
+  <ul class="activity">
+    <li><span>Finish all five attack types</span><span class="chip {% if info.all_types %}chip-good{% else %}chip{% endif %}">{% if info.all_types %}Done{% else %}Still to do: {{ info.missing|join:", " }}{% endif %}</span></li>
+    <li><span>Average of best scores at least {{ info.pass_mark|floatformat:0 }}</span><span class="chip {% if info.passed %}chip-good{% else %}chip-warn{% endif %}">Now {{ info.avg }}</span></li>
+    {% if info.research %}
+    <li><span>Baseline check (research)</span><span class="chip {% if info.pre_ok %}chip-good{% else %}chip{% endif %}">{% if info.pre_ok %}Done{% else %}<a href="{% url 'questionnaire:pretest' %}">Take it</a>{% endif %}</span></li>
+    <li><span>Final check (research)</span><span class="chip {% if info.post_ok %}chip-good{% else %}chip{% endif %}">{% if info.post_ok %}Done{% elif info.all_types %}<a href="{% url 'questionnaire:posttest' %}">Take it</a>{% else %}After all five types{% endif %}</span></li>
+    {% endif %}
+  </ul>
+  <p class="small muted" style="margin:14px 0 0">Played a type before and scored low? Play it again: your best score per type counts.</p>
+</div>
+{% endif %}
+{% endblock %}

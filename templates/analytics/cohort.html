@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ cohort.name }} | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ cohort.name }}</h1><p>Join code <b class="mono">{{ cohort.code }}</b> &middot; <a href="{% url 'accounts:signup' %}?code={{ cohort.code }}">signup link</a></p></div>
+  <div class="row"><a class="btn btn-ghost btn-sm" href="{% url 'analytics:cohort_export' cohort.pk 'submissions' %}"><svg class="i i-sm"><use href="#i-download"/></svg> Results CSV</a><a class="btn btn-ghost btn-sm" href="{% url 'analytics:cohort_export' cohort.pk 'knowledge' %}">Assessment CSV</a><a class="btn btn-ghost btn-sm" href="{% url 'analytics:cohort_export' cohort.pk 'survey' %}">Survey CSV</a></div></div>
+<div class="panel" style="margin-bottom:16px">
+  <div class="panel-head"><h2>Members</h2><span class="small muted">{{ members|length }} total</span></div>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Username</th><th>Name</th><th class="num">Incidents</th><th class="num">Types</th><th class="num">Avg best</th><th class="num">Before</th><th class="num">After</th><th>Certificate</th></tr></thead><tbody>
+  {% for m in members %}<tr><td>{{ m.username }}</td><td>{{ m.name }}</td><td class="num">{{ m.incidents }}</td><td class="num">{{ m.types }}/5</td><td class="num">{{ m.avg_best }}</td><td class="num">{% if m.research %}{{ m.pre|default:"-" }}{% else %}<span class="faint">n/a</span>{% endif %}</td><td class="num">{% if m.research %}{{ m.post|default:"-" }}{% else %}<span class="faint">n/a</span>{% endif %}</td><td>{% if m.certified %}<span class="chip chip-good">Issued</span>{% else %}<span class="chip">Not yet</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty">No one has joined yet. Share the code.</div></td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="small muted" style="margin:10px 0 0">Names are visible to you as the instructor. CSV exports are anonymised and include only students who opted in to the study.</p>
+</div>
+{% include "analytics/_stats.html" %}
+{% endblock %}

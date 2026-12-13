@@ -1,0 +1,1 @@
+web: python manage.py migrate --noinput && python manage.py ingest_knowledge && python manage.py seed_knowledge_questions && gunicorn config.wsgi --workers 2 --threads 4 --timeout 90 --access-logfile -

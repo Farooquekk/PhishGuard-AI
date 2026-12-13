@@ -1,0 +1,16 @@
+<div class="demo-mail" aria-label="Sample phishing email with three red flags marked">
+  <header>
+    <div class="from"><span class="flagmark">Northwind IT Support &lt;it-support@northwind-portal.example&gt;<span class="n">1</span></span></div>
+    <div class="subj">Your account will be suspended today</div>
+  </header>
+  <div class="body">
+    <p>Dear user,</p>
+    <p><span class="flagmark">Verify your password within 24 hours or your mailbox will be closed.<span class="n">2</span></span></p>
+    <a class="fakebtn" href="#" onclick="return false"><span class="flagmark">Verify my account<span class="n">3</span></span></a>
+  </div>
+</div>
+<ul class="flag-legend" style="margin-top:14px">
+  <li><b>1</b> The sender's domain is not the company's real one</li>
+  <li><b>2</b> A deadline and a threat, to rush you</li>
+  <li><b>3</b> The button leads somewhere other than it says</li>
+</ul>

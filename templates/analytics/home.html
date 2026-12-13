@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Instructor | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Instructor</h1><p>Create a class, share its code, and follow progress.</p></div>
+  {% if user.is_staff %}<a class="btn btn-ghost" href="{% url 'analytics:research' %}"><svg class="i"><use href="#i-chart"/></svg> Research overview</a>{% endif %}</div>
+<div class="grid grid-main">
+  <div class="panel">
+    <div class="panel-head"><h2>Your classes</h2></div>
+    {% for it in items %}
+    <div class="incident" style="grid-template-columns:44px minmax(0,1fr) auto;margin-bottom:10px">
+      <div class="ic"><svg class="i i-lg"><use href="#i-users"/></svg></div>
+      <div><h3>{{ it.cohort.name }}</h3><p>Code <b class="mono">{{ it.cohort.code }}</b> &middot; {{ it.members }} member{{ it.members|pluralize }}</p></div>
+      <a class="btn btn-quiet" href="{% url 'analytics:cohort' it.cohort.pk %}">Open</a>
+    </div>
+    {% empty %}<div class="empty"><svg class="i i-lg"><use href="#i-users"/></svg><div>No classes yet. Create one on the right.</div></div>{% endfor %}
+  </div>
+  <form class="panel" method="post" action="{% url 'analytics:create_cohort' %}" data-once>{% csrf_token %}
+    <div class="panel-head"><h2>New class</h2></div>
+    <div class="field"><label for="name">Class name</label><input type="text" id="name" name="name" maxlength="80" placeholder="Security Awareness, Fall 2026" required></div>
+    <button class="btn" type="submit">Create class</button>
+    <p class="small muted" style="margin:10px 0 0">Students enter the code at signup or in Settings. You see their progress, and research exports include only students who opted in.</p>
+  </form>
+</div>
+{% endblock %}

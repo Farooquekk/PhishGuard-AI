@@ -1,0 +1,32 @@
+{% extends "scenarios/play_base.html" %}
+{% block brief %}You have a new direct message. Inspect the account that sent it, then the message and its link.{% endblock %}
+{% block evidence %}
+{% with c=scenario.content %}
+<div class="dm">
+  <div class="dm-head">
+    <div class="av">{{ c.sender_account_name|slice:":1"|upper }}</div>
+    <div>
+      <div class="name">{{ c.sender_account_name }}{% if c.verified %} <svg class="i i-sm verified" aria-label="Verified account"><use href="#i-badge"/></svg>{% endif %}</div>
+      <div class="handle">{{ c.sender_account_handle }} &middot; {{ c.platform }}</div>
+      <div class="dm-stats">
+        {% if c.account_age %}<span>Joined {{ c.account_age }} ago</span>{% endif %}
+        {% if c.followers %}<span>{{ c.followers }} followers</span>{% endif %}
+        <span>{% if c.verified %}Verified{% else %}Not verified{% endif %}</span>
+      </div>
+    </div>
+  </div>
+  <div class="dm-thread">
+    <div class="dm-note">You have not messaged this account before</div>
+    <div class="dm-msg">{{ c.message_text }}</div>
+    {% if c.actual_link_url %}
+    <a class="dm-link" href="#" data-real-url="{{ c.actual_link_url }}"><span class="t">{{ c.link_text|default:"Link" }}</span><br><span class="h">link preview</span></a>
+    {% endif %}
+  </div>
+  <div class="small" style="padding:0 18px 14px;color:var(--m-muted)">Hover or tap the link preview to see the real address: <span class="mono" id="dm-addr"></span></div>
+</div>
+<script>
+  (function(){var l=document.querySelector('.dm-link');var a=document.getElementById('dm-addr');if(!l||!a)return;
+  function s(){a.textContent=l.getAttribute('data-real-url');}['mouseenter','focus','touchstart'].forEach(function(ev){l.addEventListener(ev,s);});l.addEventListener('click',function(e){e.preventDefault();s();});})();
+</script>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% if messages %}
+{% for message in messages %}
+<div class="notice notice-{{ message.level_tag|default:'info' }}" role="status">
+  <svg class="i"><use href="#i-{% if message.level_tag == 'success' %}check{% elif message.level_tag == 'error' %}alert{% elif message.level_tag == 'warning' %}alert{% else %}info{% endif %}"/></svg>
+  <div>{{ message }}</div>
+</div>
+{% endfor %}
+{% endif %}

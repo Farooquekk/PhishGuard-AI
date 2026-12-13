@@ -1,0 +1,18 @@
+<div class="grid grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>Knowledge before and after</h2><span class="small muted">research participants</span></div>
+    {% if pre_post.n %}
+    <div class="grid grid-3"><div class="kpi"><div class="label">Before</div><div class="value">{{ pre_post.mean_pre }}</div></div><div class="kpi"><div class="label">After</div><div class="value">{{ pre_post.mean_post }}</div></div><div class="kpi"><div class="label">Change</div><div class="value">{{ pre_post.mean_diff }}</div></div></div>
+    <p class="small muted" style="margin:12px 0 0">n = {{ pre_post.n }}{% if pre_post.t %} &middot; paired t = {{ pre_post.t }} (df {{ pre_post.df }}) &middot; p = {{ pre_post.p }} &middot; Cohen's d = {{ pre_post.cohens_d }}{% else %} &middot; need at least two paired participants for a test{% endif %}</p>
+    {% else %}<div class="empty">No participant has finished both checks yet.</div>{% endif %}
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Average score by attack type</h2></div>
+    {% for p in perf %}<div class="miss-row"><span>{{ p.label }} <span class="faint small">({{ p.n }})</span></span><span class="count">{% if p.avg is not None %}{{ p.avg }}{% else %}-{% endif %}</span>{% if p.avg is not None %}<div class="bar"><span style="width:{{ p.avg }}%"></span></div>{% endif %}</div>{% endfor %}
+  </div>
+</div>
+<div class="panel" style="margin-top:16px">
+  <div class="panel-head"><h2>Most missed red flags</h2></div>
+  {% for m in misses %}<div class="miss-row"><span>{{ m.label }}</span><span class="count">missed {{ m.missed }} of {{ m.attempts }} &middot; false alarms {{ m.false }}</span><div class="bar"><span style="width:{{ m.rate }}%"></span></div></div>
+  {% empty %}<div class="empty">No data yet.</div>{% endfor %}
+</div>

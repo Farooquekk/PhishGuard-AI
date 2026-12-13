@@ -1,0 +1,19 @@
+{% extends "scenarios/play_base.html" %}
+{% block brief %}You have joined a video call. Watch the tile, read the captions, and decide whether to trust the person on screen.{% endblock %}
+{% block evidence %}
+{% with c=scenario.content %}
+<div class="vc">
+  <div class="vc-top"><span>{{ c.platform|default:"Video call" }}</span><span>00:42</span></div>
+  <div class="vc-stage">
+    <div class="vc-person"><div class="face">{{ c.caller_claimed_identity|slice:":1"|upper }}</div></div>
+    <div class="vc-tag">{{ c.caller_claimed_identity }}</div>
+    <div class="vc-bad"><svg class="i i-sm"><use href="#i-alert"/></svg> Weak connection</div>
+    <div class="vc-self">You</div>
+  </div>
+  <div class="vc-context">{{ c.video_call_context }}</div>
+  <div class="vc-captions" aria-label="Live captions">
+    {% for t in c.transcript %}<div class="cap {% if t.speaker == 'You' %}you{% endif %}"><b>{{ t.speaker }}</b>{{ t.line }}</div>{% endfor %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

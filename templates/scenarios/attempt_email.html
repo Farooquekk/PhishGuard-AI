@@ -1,0 +1,32 @@
+{% extends "scenarios/play_base.html" %}
+{% load qr_extras %}
+{% block brief %}You received this email. Open the original headers and hover over the button before you decide.{% endblock %}
+{% block evidence %}
+{% with c=scenario.content %}
+<div class="mail" id="mail">
+  <div class="mail-bar"><span class="dots"><i></i><i></i><i></i></span><span>Inbox</span></div>
+  <div class="mail-subject">{{ c.subject }}</div>
+  <div class="mail-from">
+    <div class="av">{{ c.sender_name|slice:":1"|upper }}</div>
+    <div class="meta"><b>{{ c.sender_name }}</b> <span>&lt;{{ c.sender_email }}&gt;</span><br><span>to me{% if c.reply_to and c.reply_to != c.sender_email %} &middot; reply-to: {{ c.reply_to }}{% endif %}</span></div>
+    <button type="button" class="mail-toggle" id="toggle-headers" aria-expanded="false" aria-controls="mail-headers">Show original headers</button>
+  </div>
+  <div class="mail-headers" id="mail-headers" hidden>
+    {% with h=c.headers %}
+    <div><span class="k">Return-Path</span> {{ h.return_path }}</div>
+    <div><span class="k">Received from</span> {{ h.received_from }}</div>
+    <div><span class="k">SPF</span> <span class="{{ h.spf }}">{{ h.spf }}</span></div>
+    <div><span class="k">DKIM</span> <span class="{{ h.dkim }}">{{ h.dkim }}</span></div>
+    <div><span class="k">DMARC</span> <span class="{{ h.dmarc }}">{{ h.dmarc }}</span></div>
+    {% endwith %}
+  </div>
+  <div class="mail-body">
+    {{ c.body|linebreaks }}
+    <p><a href="#" class="mail-link" data-real-url="{{ c.actual_link_url }}" data-statusbar="statusbar">{{ c.display_link_text }}</a></p>
+    {% if c.attachment_name %}<div class="attach"><svg class="i"><use href="#i-paperclip"/></svg><span>{{ c.attachment_name }} <small>attachment</small></span></div>{% endif %}
+  </div>
+  <div class="statusbar" id="statusbar" aria-live="polite"></div>
+</div>
+<p class="small muted" style="margin-top:10px">On a phone, tap the button to see the address it would open. It will not leave this page.</p>
+{% endwith %}
+{% endblock %}

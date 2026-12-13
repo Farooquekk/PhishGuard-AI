@@ -1,0 +1,20 @@
+{% extends "scenarios/play_base.html" %}
+{% load qr_extras %}
+{% block brief %}You found this code. Scan it with your phone and read the address before you trust the page.{% endblock %}
+{% block evidence %}
+{% with c=scenario.content %}
+<div class="scene">
+  <div><div class="story">{{ c.cover_story }}</div>{% if c.placement %}<div class="where">Where you found it: {{ c.placement }}</div>{% endif %}</div>
+  <div class="qr-card"><img src="{{ c.actual_destination_url|qr_data_uri }}" alt="QR code"><small>Scan to open</small></div>
+</div>
+<div class="phone" style="margin-top:18px"><div class="phone-screen" style="min-height:0">
+  <div class="phone-time">Camera</div>
+  <div class="viewfinder">Point at the code</div>
+  <div class="scan-wrap"><button class="btn" type="button" id="scan-btn">Scan code</button></div>
+  <div id="scan-result" hidden>
+    <div class="addr-card"><div class="small">The code claims to open</div><div style="margin-top:2px">{{ c.claimed_destination }}</div></div>
+    <div class="addr-card"><div class="small">The code would actually open</div><div class="url"><span class="host">{{ c.actual_destination_url|host_of }}</span><br>{{ c.actual_destination_url }}</div></div>
+  </div>
+</div></div>
+{% endwith %}
+{% endblock %}

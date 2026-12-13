@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Leaderboard</h1><p>{% if tab == "xp" %}Total experience points.{% else %}Average of your best score in all five attack types. An untried type counts as zero.{% endif %}</p></div>
+  <div class="tabs"><a href="?tab=skill" {% if tab == "skill" %}aria-current="page"{% endif %}>Skill</a><a href="?tab=xp" {% if tab == "xp" %}aria-current="page"{% endif %}>XP</a></div>
+</div>
+<div class="panel">
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>#</th><th>Player</th>{% if tab == "xp" %}<th>Rank</th>{% else %}<th class="num">Types</th>{% endif %}<th class="num">{% if tab == "xp" %}XP{% else %}Score{% endif %}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{% if r.is_me %}me{% endif %}"><td class="mono">{{ r.position }}</td><td><b>{{ r.username }}</b>{% if r.is_me %} <span class="chip chip-ember">you</span>{% endif %}</td>
+        {% if tab == "xp" %}<td>{{ r.rank }}</td>{% else %}<td class="num">{{ r.types }}/5</td>{% endif %}
+        <td class="num">{{ r.score }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4"><div class="empty">No one is on the board yet. Finish an incident to be first.</div></td></tr>
+    {% endfor %}
+    {% if mine %}<tr class="me"><td class="mono">{{ mine.position }}</td><td><b>You</b></td>{% if tab == "xp" %}<td>{{ mine.rank }}</td>{% else %}<td class="num">{{ mine.types }}/5</td>{% endif %}<td class="num">{{ mine.score }}</td></tr>{% endif %}
+    </tbody>
+  </table></div>
+  <p class="small muted" style="margin:12px 0 0">{{ total }} player{{ total|pluralize }}. Only usernames are shown. You can hide yourself in Settings.</p>
+</div>
+{% endblock %}

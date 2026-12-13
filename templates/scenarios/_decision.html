@@ -1,0 +1,42 @@
+{% comment %} The decision panel shared by all five attack types. Needs: categories, submit_url, scenario, guest {% endcomment %}
+<aside class="stage-side">
+  <form class="decision" id="decision-form" method="post" action="{{ submit_url }}" data-once>
+    {% csrf_token %}
+    <div class="decision-head"><h2>Your call</h2><span class="timer" title="Time on this incident"><svg class="i i-sm"><use href="#i-clock"/></svg><span id="timer">00:00</span></span></div>
+    <p class="lead">Not every message is a scam. Decide first, then show your evidence.</p>
+
+    <div class="verdicts" role="radiogroup" aria-label="Is this message phishing or legitimate?">
+      <label class="verdict-opt"><input type="radio" name="verdict" value="phishing"><span><b><svg class="i"><use href="#i-alert"/></svg> Phishing</b><small>It is trying to trick me.</small></span></label>
+      <label class="verdict-opt"><input type="radio" name="verdict" value="legitimate"><span><b><svg class="i"><use href="#i-check"/></svg> Legitimate</b><small>It is genuine and safe to act on.</small></span></label>
+    </div>
+
+    <div id="flags-box" hidden>
+      <div class="step-title">Tick the red flags you can point to <small>explain each one</small></div>
+      {% for key, label in categories %}
+      <div class="flag-item">
+        <label><input type="checkbox" name="flag_{{ key }}"> <span>{{ label }}</span></label>
+        <div class="why"><textarea name="reason_{{ key }}" maxlength="400" placeholder="Where did you see it? Be specific." aria-label="Why: {{ label }}"></textarea></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="legit-box" hidden>
+      <div class="step-title">Why do you trust it? <small>optional</small></div>
+      <textarea name="legit_note" maxlength="400" placeholder="For example: I asked for this, and the link matches the real site." aria-label="Why you trust this message"></textarea>
+    </div>
+
+    <div id="conf-box" hidden>
+      <div class="step-title">How sure are you?</div>
+      <div class="conf" role="radiogroup" aria-label="Confidence">
+        <label><input type="radio" name="confidence" value="low"><span>Not sure</span></label>
+        <label><input type="radio" name="confidence" value="medium" checked><span>Fairly sure</span></label>
+        <label><input type="radio" name="confidence" value="high"><span>Certain</span></label>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-lg btn-block" id="submit-btn" type="submit" disabled>Submit answer</button>
+      <p class="small muted" id="submit-hint" style="margin:8px 0 0" aria-live="polite"></p>
+    </div>
+  </form>
+</aside>

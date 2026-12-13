@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Your result | PhishGuard AI{% endblock %}
+{% block content %}
+{% include "_topnav.html" %}
+<div class="page-head"><div><h1>Your result</h1><p>{{ type_label }} &middot; practice run</p></div></div>
+<div data-result="{% if result.verdict_correct %}ok{% else %}bad{% endif %}">
+{% if result.verdict_correct %}
+<div class="verdict-banner good"><svg class="i i-lg"><use href="#i-check"/></svg><div><h2>Right call</h2><p>{{ result.overall_feedback }}</p></div></div>
+{% else %}
+<div class="verdict-banner bad"><svg class="i i-lg"><use href="#i-alert"/></svg><div><h2>Wrong call</h2><p>{{ result.overall_feedback }}</p></div></div>
+{% endif %}
+<div class="panel">
+  <div class="result-hero"><div class="score-ring {% if result.total_score >= 70 %}good{% elif result.total_score < 40 %}bad{% endif %}" style="--p:{{ result.total_score|floatformat:0 }}"><span>{{ result.total_score|floatformat:0 }}</span></div>
+  <div><h2>{{ result.total_score|floatformat:0 }} out of 100</h2><p class="muted" style="margin:0">This was a practice run, so nothing was saved. Create a free account to keep your progress, earn XP and a certificate.</p></div></div>
+  {% include "submissions/_parts.html" %}
+</div>
+<div style="margin-top:16px">{% include "submissions/_evidence.html" %}</div>
+<div class="row" style="margin-top:20px"><a class="btn btn-lg" href="{% url 'accounts:signup' %}">Create a free account</a><a class="btn btn-lg btn-ghost" href="{% url 'scenarios:try' %}">Try another</a></div>
+</div>
+{% endblock %}

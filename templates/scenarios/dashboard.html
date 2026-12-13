@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load qr_extras %}
+{% block title %}Incidents | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hello, {{ user.first_name|default:user.username }}</h1><p>Pick an incident. Look closely, decide, then see where the evidence was.</p></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:18px">
+  <div class="kpi"><div class="label">Incidents finished</div><div class="value">{{ kpi_incidents }}</div><div class="sub">across 5 attack types</div></div>
+  <div class="kpi"><div class="label">Recent average</div><div class="value">{% if avg is not None %}{{ avg }}<small>/100</small>{% else %}-{% endif %}</div><div class="sub">last 10 incidents</div></div>
+  <div class="kpi"><div class="label">Right calls</div><div class="value">{% if kpi_accuracy is not None %}{{ kpi_accuracy }}<small>%</small>{% else %}-{% endif %}</div><div class="sub">phishing or genuine</div></div>
+  <div class="kpi"><div class="label">Current streak</div><div class="value">{{ streak.current_streak|default:0 }}</div><div class="sub">best {{ streak.best_streak|default:0 }}</div></div>
+</div>
+
+{% if post_needed %}
+<div class="notice notice-info"><svg class="i"><use href="#i-info"/></svg><div><b>You have finished all five attack types.</b> Take the final check to complete the study. <a href="{% url 'questionnaire:posttest' %}">Start the final check</a></div></div>
+{% elif all_done %}
+<div class="notice notice-success"><svg class="i"><use href="#i-check"/></svg><div>All five attack types done. See your <a href="{% url 'certificates:status' %}">certificate status</a>.</div></div>
+{% endif %}
+
+<div class="grid grid-main">
+  <div>
+    <div class="panel-head"><h2>Incidents</h2><span class="small muted">Suggested next is outlined</span></div>
+    <div class="incident-list">
+      {% for c in cards %}
+      <div class="incident {% if c.suggested %}is-next{% endif %}">
+        <div class="ic"><svg class="i i-lg"><use href="#i-{{ c.icon }}"/></svg></div>
+        <div>
+          <h3>{{ c.label }}</h3>
+          <p>{{ c.desc }}</p>
+        </div>
+        <div class="end">
+          <div class="score">{% if c.best is not None %}best {{ c.best|floatformat:0 }}<br><span class="faint">{{ c.attempts }} played</span>{% else %}<span class="faint">not tried</span>{% endif %}</div>
+          <form method="post" action="{% url 'scenarios:start' c.key %}" data-start-form>{% csrf_token %}
+            <button class="btn {% if not c.suggested %}btn-quiet{% endif %}" type="submit">{% if c.attempts %}Play again{% else %}Start{% endif %}</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-head"><h2>Recent activity</h2></div>
+      {% if recent %}
+      <ul class="activity">
+        {% for s in recent %}
+        <li><span><a href="{% url 'submissions:feedback' s.scenario_id %}">{{ s.scenario.get_scenario_type_display }}</a> <span class="faint small">{{ s.submitted_at|date:"j M, H:i" }}</span></span>
+          <span class="row" style="gap:8px"><span class="chip {% if s.verdict_correct %}chip-good{% else %}chip-bad{% endif %}">{% if s.verdict_correct %}Right call{% else %}Wrong call{% endif %}</span><b class="mono">{{ s.total_score|floatformat:0 }}</b></span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty"><svg class="i i-lg"><use href="#i-clock"/></svg><div>Nothing here yet. Your finished incidents will show up here.</div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel mission">
+      <div class="panel-head"><h2>Daily mission</h2><span class="chip chip-ember">+{{ mission.xp }} XP</span></div>
+      <div class="mission-title">{{ mission.title }}</div>
+      <div class="small muted">{{ mission.hint }}</div>
+      <div class="bar {% if mission.done %}good{% endif %}" style="margin-top:12px"><span style="width:{{ mission.pct }}%"></span></div>
+      <div class="small muted" style="margin-top:6px">{% if mission.claimed %}Complete. Bonus XP added.{% else %}{{ mission.progress }} of {{ mission.target }}{% endif %}</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Your skills</h2><span class="small muted">best score per type</span></div>
+      <svg class="radar" viewBox="-48 -8 316 236" role="img" aria-label="Radar chart of your best score in each attack type">
+        {% for ring in radar.rings %}<polygon class="ring" points="{{ ring }}" fill="none" stroke="#4a4f57"/>{% endfor %}
+        {% for s in radar.spokes %}<line class="spoke" x1="{{ s.0 }}" y1="{{ s.1 }}" x2="{{ s.2 }}" y2="{{ s.3 }}" stroke="#3a3e45"/>{% endfor %}
+        <polygon class="shape" points="{{ radar.poly }}" fill="rgba(242,106,33,0.2)" stroke="#f26a21" stroke-width="2"/>
+        {% for l in radar.labels %}<text x="{{ l.x }}" y="{{ l.y }}" text-anchor="{{ l.anchor }}" fill="#9b968e">{{ l.text }}</text>{% endfor %}
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Where you slip</h2><span class="small muted">most missed flags</span></div>
+      {% for m in missed %}
+      <div class="miss-row"><span>{{ m.label }}</span><span class="count">missed {{ m.missed }}{% if m.false %} &middot; false alarms {{ m.false }}{% endif %}</span>
+        <div class="bar"><span style="width:{{ m.rate }}%"></span></div></div>
+      {% empty %}
+      <div class="empty"><svg class="i i-lg"><use href="#i-eye"/></svg><div>Finish an incident to see which red flags you miss most.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "scenarios/play_base.html" %}
+{% block brief %}Your phone is ringing. Answer, then read the conversation before you decide what to do.{% endblock %}
+{% block evidence %}
+{% with c=scenario.content %}
+<div class="phone"><div class="phone-screen" id="phone-screen">
+  <div class="phone-time">Incoming call</div>
+  <div class="caller">
+    <div class="big-av">{{ c.caller_claimed_identity|slice:":1"|upper }}</div>
+    <div class="label">{{ c.caller_id_label|default:"Caller ID" }}</div>
+    <div class="name">{{ c.caller_claimed_identity }}</div>
+    <div class="num">{{ c.caller_number }}</div>
+    <div class="reason">Says it is about: {{ c.claimed_reason_for_call }}</div>
+  </div>
+  <div class="call-actions">
+    <button class="decline" type="button" aria-label="Decline (disabled in this exercise)" disabled><svg class="i i-lg"><use href="#i-x"/></svg></button>
+    <button class="answer" type="button" id="answer-call" aria-label="Answer call"><svg class="i i-lg"><use href="#i-phone"/></svg></button>
+  </div>
+  <div class="call-log" aria-live="polite">
+    {% for t in c.transcript %}<div class="bubble {% if t.speaker == 'You' %}you{% else %}them{% endif %}"><small>{{ t.speaker }}</small>{{ t.line }}</div>{% endfor %}
+  </div>
+</div></div>
+{% endwith %}
+{% endblock %}

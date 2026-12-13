@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}PhishGuard AI: practise spotting scams before they cost you{% endblock %}
+{% block page_class %}{% endblock %}
+{% block content %}
+  {% include "_topnav.html" %}
+  <section class="hero">
+    <div>
+      <h1>Spot the scam before you click.</h1>
+      <p class="lead">Short, realistic incidents in five attack types: a fake email, a phone call, a video call, a QR code and a direct message. Decide whether each one is real, point to the evidence, and learn exactly what gave it away.</p>
+      <div class="row" style="margin-top:22px">
+        <a class="btn btn-lg" href="{% url 'scenarios:try' %}"><svg class="i"><use href="#i-play"/></svg> Try one incident now</a>
+        <a class="btn btn-lg btn-ghost" href="{% url 'accounts:signup' %}">Create a free account</a>
+      </div>
+      <p class="small muted" style="margin-top:12px">No sign-up needed to try one. Nothing you do is saved.</p>
+    </div>
+    <div>{% include "_demo_mail.html" %}</div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="panel"><h3>1. Look closely</h3><p class="muted" style="margin:0">Each incident looks like real software: open the email headers, hover over a link, answer the call, scan the code.</p></div>
+      <div class="panel"><h3>2. Make the call</h3><p class="muted" style="margin:0">Say whether it is phishing or genuine. Some messages are real, so flagging everything does not pay.</p></div>
+      <div class="panel"><h3>3. See where it was</h3><p class="muted" style="margin:0">Feedback points to the exact detail behind every red flag, with short training cards to learn from.</p></div>
+    </div>
+  </section>
+
+  <section style="margin-top:30px">
+    <h2>Five kinds of attack</h2>
+    <div class="type-grid">
+      {% for t in types %}
+      <div class="type-tile"><svg class="i i-lg ic"><use href="#i-{{ t.icon }}"/></svg><h3>{{ t.label }}</h3><p>{{ t.desc }}</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>Built as a university research project on phishing awareness.</span>
+    <span><a href="{% url 'accounts:privacy' %}">Privacy</a> &nbsp; <a href="{% url 'accounts:guide' %}">How scoring works</a></span>
+  </footer>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/landing.js' %}"></script>{% endblock %}

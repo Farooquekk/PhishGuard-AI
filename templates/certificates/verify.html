@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate | PhishGuard AI{% endblock %}
+{% block content %}
+{% include "_topnav.html" %}
+<div style="max-width:560px;margin:30px auto">
+{% if cert %}
+  <div class="verdict-banner good"><svg class="i i-lg"><use href="#i-check"/></svg><div><h2>This certificate is genuine</h2><p>It was issued by PhishGuard AI and is recorded in our system.</p></div></div>
+  <div class="panel">
+    <table class="tbl"><tbody>
+      <tr><td class="muted">Awarded to</td><td><b>{{ cert.user.first_name|default:cert.user.username }}</b></td></tr>
+      <tr><td class="muted">Overall score</td><td class="mono">{{ cert.overall_percent|floatformat:1 }}%</td></tr>
+      <tr><td class="muted">Issued</td><td>{{ cert.issued_at|date:"j F Y" }}</td></tr>
+      <tr><td class="muted">Certificate number</td><td class="mono">{{ cert.certificate_number }}</td></tr>
+    </tbody></table>
+  </div>
+{% else %}
+  <div class="verdict-banner bad"><svg class="i i-lg"><use href="#i-alert"/></svg><div><h2>We could not verify this certificate</h2><p>The code is not in our records. Check the link or QR code, or ask the holder to share it again.</p></div></div>
+{% endif %}
+</div>
+{% endblock %}

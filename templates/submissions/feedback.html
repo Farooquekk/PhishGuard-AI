@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Incident review | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Incident review</h1><p>{{ type_label }} &middot; difficulty {{ scenario.difficulty }} of 3</p></div>
+  <div class="row">
+    <a class="btn btn-ghost" href="{% url 'scenarios:dashboard' %}">All incidents</a>
+    <form method="post" action="{% url 'scenarios:start' type_key %}" data-start-form style="margin:0">{% csrf_token %}<button class="btn" type="submit">Another {{ type_label }}</button></form>
+  </div>
+</div>
+
+<div data-celebrate="{% if celebrate %}true{% else %}false{% endif %}" {% if not submission.verdict_correct %}data-result="bad"{% endif %}>
+{% if submission.verdict_correct %}
+<div class="verdict-banner good"><svg class="i i-lg"><use href="#i-check"/></svg><div><h2>Right call: this was {% if review.truth_verdict == "legitimate" %}genuine{% else %}phishing{% endif %}</h2><p>{% if review.truth_verdict == "legitimate" %}You trusted a safe message without raising false alarms.{% else %}You recognised the attack. Now check the evidence below.{% endif %}</p></div></div>
+{% else %}
+<div class="verdict-banner bad"><svg class="i i-lg"><use href="#i-alert"/></svg><div><h2>Wrong call: this was {% if review.truth_verdict == "legitimate" %}genuine{% else %}phishing{% endif %}</h2><p>{% if review.truth_verdict == "legitimate" %}A real message scores zero when called phishing. Look at what made it trustworthy.{% else %}You called a scam legitimate. The evidence below shows what gave it away.{% endif %}</p></div></div>
+{% endif %}
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="panel">
+      <div class="result-hero">
+        <div class="score-ring {% if submission.total_score >= 70 %}good{% elif submission.total_score < 40 %}bad{% endif %}" style="--p:{{ submission.total_score|floatformat:0 }}"><span>{{ submission.total_score|floatformat:0 }}</span></div>
+        <div>
+          <h2 style="margin-bottom:6px">{{ submission.total_score|floatformat:0 }} out of 100</h2>
+          <p class="muted" style="margin:0 0 10px">{{ submission.overall_feedback }}</p>
+          <div class="row"><span class="chip chip-ember">+{{ submission.xp_awarded }} XP</span><span class="chip">{{ rank.name }}</span><span class="chip"><svg class="i i-sm"><use href="#i-flame"/></svg> streak {{ streak.current_streak|default:0 }}</span><span class="chip"><svg class="i i-sm"><use href="#i-clock"/></svg> {{ submission.time_taken_seconds|floatformat:0 }}s</span></div>
+        </div>
+      </div>
+      {% include "submissions/_parts.html" %}
+    </div>
+    {% include "submissions/_evidence.html" %}
+  </div>
+
+  <div class="stack">
+    <div class="panel analyst">
+      <div class="panel-head"><h2>Ask the Analyst</h2></div>
+      <p class="muted small">Ask anything about this incident, for example why a detail mattered or what you should have done.</p>
+      <div class="analyst-log" id="analyst-log" aria-live="polite"></div>
+      <form class="analyst-form" id="analyst-form" action="{% url 'submissions:analyst' scenario.id %}" method="post">{% csrf_token %}
+        <input type="text" name="question" maxlength="300" placeholder="Why was the sender suspicious?" aria-label="Your question" required>
+        <button class="btn" type="submit">Ask</button>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>How this was scored</h3></div>
+      <p class="small muted" style="margin:0">Points are calculated by fixed rules. {% if submission.graded_by == "code+llm" %}Gemini rated how specific your written reasons were.{% else %}Your written reasons were checked by the built-in rule set.{% endif %} <a href="{% url 'accounts:guide' %}">Read the scoring guide</a>.</p>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/analyst.js' %}"></script>{% endblock %}

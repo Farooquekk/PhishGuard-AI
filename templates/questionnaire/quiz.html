@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | PhishGuard AI{% endblock %}
+{% block page_class %} page-narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ heading }}</h1><p>{{ subheading }}</p></div><span class="chip">10 questions</span></div>
+<form method="post" data-once>
+  {% csrf_token %}
+  {% for item in items %}
+  <fieldset class="panel" style="border:1px solid var(--line);margin:0 0 14px;min-width:0">
+    <legend class="sr-only">Question {{ forloop.counter }}</legend>
+    <p style="font-weight:600;margin-bottom:12px"><span class="mono faint">{{ forloop.counter }}.</span> {{ item.q.question_text }}</p>
+    <div class="stack" style="--gap:8px">
+      {% for letter, text in item.options %}
+      <label class="check" style="padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--bg)">
+        <input type="radio" name="q_{{ item.q.id }}" value="{{ letter }}" required> <span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  {% if ask_confidence %}
+  <div class="panel">
+    <h2>How confident are you at spotting phishing right now?</h2>
+    <div class="conf" role="radiogroup" aria-label="Confidence from 1 to 5">
+      {% for n in "12345" %}<label><input type="radio" name="confidence" value="{{ n }}" required><span>{{ n }}</span></label>{% endfor %}
+    </div>
+    <p class="small muted" style="margin:8px 0 0">1 is not at all, 5 is very confident.</p>
+  </div>
+  {% endif %}
+  <button class="btn btn-lg" type="submit" style="margin-top:6px">{% if phase == "pre" %}Save baseline and start training{% else %}Finish final check{% endif %}</button>
+</form>
+{% endblock %}

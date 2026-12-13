@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Settings | PhishGuard AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p>Your profile, privacy choices and password.</p></div></div>
+<div class="grid grid-main">
+  <div class="stack">
+    <form class="panel" method="post" enctype="multipart/form-data" data-once>
+      {% csrf_token %}
+      <div class="panel-head"><h2>Profile</h2></div>
+      <div class="field"><label for="id_display_name">Name on certificate</label>{{ form.display_name }}{{ form.display_name.errors }}</div>
+      <div class="field"><label for="id_persona">Your role</label>{{ form.persona }}<div class="help">Incidents are written for someone in this role.</div></div>
+      <div class="field"><label for="id_cohort_code">Class or team code</label>{{ form.cohort_code }}{{ form.cohort_code.errors }}<div class="help">Leave empty if you are not in a class.</div></div>
+      <div class="field"><label for="id_avatar">Profile picture</label>{{ form.avatar }}{{ form.avatar.errors }}<div class="help">Optional, up to 1 MB.</div></div>
+      <div class="field"><label class="check">{{ form.show_on_leaderboard }} <span>Show my username on the leaderboard</span></label></div>
+      <div class="field"><label class="check">{{ form.research_opt_in }} <span>Include my anonymised results in the research study</span></label>
+        <div class="help">Leaving the study removes you from future exports. See the <a href="{% url 'accounts:privacy' %}">privacy notice</a>.</div></div>
+      <button class="btn" type="submit" name="update_profile" value="1">Save changes</button>
+    </form>
+  </div>
+  <div class="stack">
+    <form class="panel" method="post" data-once>
+      {% csrf_token %}
+      <div class="panel-head"><h2>Change password</h2></div>
+      {% for f in password_form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+      <button class="btn btn-quiet" type="submit" name="change_password" value="1">Update password</button>
+    </form>
+    <form class="panel" method="post">
+      {% csrf_token %}
+      <div class="panel-head"><h2>Delete account</h2></div>
+      <p class="muted small">This permanently removes your profile, results, survey answers and certificate. It cannot be undone.</p>
+      <div class="field"><label for="id_password">Confirm your password</label>{{ delete_form.password }}{{ delete_form.password.errors }}</div>
+      <button class="btn btn-danger" type="submit" name="delete_account" value="1" onclick="return confirm('Delete your account and all your data? This cannot be undone.')">Delete my account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

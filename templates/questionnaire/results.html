@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Your learning result | PhishGuard AI{% endblock %}
+{% block page_class %} page-narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your learning result</h1><p>The same ten questions, before and after training.</p></div></div>
+<div class="grid grid-3" style="margin-bottom:16px">
+  <div class="kpi"><div class="label">Before</div><div class="value">{{ score.pre_score|default:"-" }}<small>%</small></div></div>
+  <div class="kpi"><div class="label">After</div><div class="value">{{ score.post_score|default:"-" }}<small>%</small></div></div>
+  <div class="kpi"><div class="label">Change</div><div class="value">{% if score.improvement is not None %}{% if score.improvement > 0 %}+{% endif %}{{ score.improvement }}<small> pts</small>{% else %}-{% endif %}</div></div>
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>Review the answers</h2></div>
+  {% for r in rows %}
+  <div style="padding:12px 0;border-bottom:1px solid var(--line-soft)">
+    <p style="margin:0 0 6px;font-weight:600">{{ forloop.counter }}. {{ r.q.question_text }}</p>
+    <p class="small" style="margin:0 0 4px"><span class="chip {% if r.post.is_correct %}chip-good{% else %}chip-bad{% endif %}">{% if r.post.is_correct %}Correct now{% else %}Missed now{% endif %}</span> <span class="chip">{% if r.pre.is_correct %}Right before{% else %}Wrong before{% endif %}</span></p>
+    <p class="small muted" style="margin:0">Answer: {{ r.correct_text }}. {{ r.q.explanation }}</p>
+  </div>
+  {% endfor %}
+</div>
+<div class="row" style="margin-top:16px"><a class="btn" href="{% url 'questionnaire:survey' %}">Continue to the short survey</a><a class="btn btn-ghost" href="{% url 'certificates:status' %}">Skip to certificate</a></div>
+{% endblock %}

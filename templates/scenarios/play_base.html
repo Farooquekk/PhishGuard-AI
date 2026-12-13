@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ type_label }} incident | PhishGuard AI{% endblock %}
+{% block anon_main_class %}landing{% endblock %}
+{% block content %}
+{% include "_topnav.html" %}
+<div class="page-head">
+  <div>
+    <h1>{{ type_label }}</h1>
+    <div class="stage-meta">
+      <span class="chip chip-ember">Difficulty {{ scenario.difficulty }} of 3</span>
+      {% if guest %}<span class="chip">Practice run, nothing is saved</span>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="stage">
+  <div class="mock">
+    <p class="brief">{% block brief %}{% endblock %}</p>
+    {% block evidence %}{% endblock %}
+  </div>
+  {% include "scenarios/_decision.html" %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/mocks.js' %}"></script><script src="{% static 'js/decision.js' %}"></script>{% endblock %}
